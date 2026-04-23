@@ -1,0 +1,177 @@
+import { useState } from "react";
+
+export default function App() { const [page, setPage] = useState("landing"); const [user, setUser] = useState(null); const [groups, setGroups] = useState([]); const [groupSize, setGroupSize] = useState(2); const [members, setMembers] = useState([]); const [song, setSong] = useState(null); const [result, setResult] = useState(null);
+
+// SIGN UP (mock) function signup() { const name = prompt("Create username:"); if (!name) return; setUser({ name }); setPage("home"); }
+
+// CREATE MEMBERS function createGroup() { let size = Number(groupSize); if (size < 2) size = 2; if (size > 20) size = 20;
+
+const newMembers = [];
+for (let i = 0; i < size; i++) {
+  const name = prompt(`Enter name for Idol ${i + 1}`);
+  newMembers.push({
+    name: name || `Idol ${i + 1}`,
+    voice1: null,
+    voice2: null,
+  });
+}
+setMembers(newMembers);
+setPage("group");
+
+}
+
+// SAVE GROUP function saveGroup() { const saved = JSON.parse(localStorage.getItem("groups") || "[]"); saved.push({ members }); localStorage.setItem("groups", JSON.stringify(saved)); alert("Group saved successfully!"); }
+
+// ANALYZE SONG (fake AI simulation) function analyzeSong() { const fake = members.map((m) => ({ name: m.name, confidence: Math.floor(Math.random() * 40) + 60, line: "(Romanization / English translated line appears here)", }));
+
+setResult(fake);
+setPage("result");
+
+}
+
+// LANDING PAGE if (page === "landing") { return ( <div className="min-h-screen bg-pink-200 flex flex-col items-center justify-center text-center p-6"> <h1 className="text-5xl font-bold text-black"> Kpop-Audio-Detection </h1> <p className="text-lg mt-2 text-gray-800"> for personal use CCL </p>
+
+<div className="mt-10 space-y-4">
+      <button
+        onClick={signup}
+        className="bg-black text-pink-300 px-6 py-3 rounded-xl"
+      >
+        Start
+      </button>
+
+      <button
+        onClick={() => setPage("about")}
+        className="bg-white text-black px-6 py-3 rounded-xl"
+      >
+        What is about?
+      </button>
+    </div>
+  </div>
+);
+
+}
+
+// ABOUT PAGE if (page === "about") { return ( <div className="min-h-screen bg-pink-100 p-6"> <button onClick={() => setPage("landing")} className="mb-4"> ⬅ Back </button> <h2 className="text-3xl font-bold">About</h2> <p className="mt-4"> This system analyzes K-pop songs and predicts which idol sings each line. Users can train the bot and improve accuracy over time. </p> </div> ); }
+
+// HOME if (page === "home") { return ( <div className="min-h-screen bg-pink-200 p-6"> <h2 className="text-2xl font-bold">Welcome {user?.name}</h2>
+
+<div className="mt-6 space-y-4">
+      <button
+        onClick={() => setPage("create")}
+        className="bg-black text-pink-300 px-4 py-2 rounded"
+      >
+        Create Group
+      </button>
+
+      <button
+        onClick={() => setPage("saved")}
+        className="bg-white px-4 py-2 rounded"
+      >
+        Saved Groups
+      </button>
+    </div>
+  </div>
+);
+
+}
+
+// CREATE GROUP PAGE if (page === "create") { return ( <div className="min-h-screen bg-pink-100 p-6"> <h2 className="text-xl font-bold">Group Setup</h2>
+
+<p className="mt-2">How many members? (2–20)</p>
+    <input
+      type="number"
+      value={groupSize}
+      onChange={(e) => setGroupSize(e.target.value)}
+      className="border p-2 mt-2"
+    />
+
+    <button
+      onClick={createGroup}
+      className="block mt-4 bg-black text-pink-300 px-4 py-2 rounded"
+    >
+      Continue
+    </button>
+  </div>
+);
+
+}
+
+// GROUP PAGE if (page === "group") { return ( <div className="min-h-screen bg-pink-200 p-6"> <h2 className="text-2xl font-bold mb-4">Your Group</h2>
+
+<div className="grid gap-4">
+      {members.map((m, i) => (
+        <div key={i} className="bg-black text-white p-4 rounded-xl">
+          <div className="w-full h-32 bg-gray-800 flex items-center justify-center">
+            +
+          </div>
+          <input
+            className="mt-2 w-full text-black p-1"
+            placeholder="Enter name"
+            defaultValue={m.name}
+          />
+          <p className="text-sm mt-1">Vocal Sample 1</p>
+          <p className="text-sm">Vocal Sample 2</p>
+        </div>
+      ))}
+    </div>
+
+    <button
+      onClick={saveGroup}
+      className="mt-4 bg-white px-4 py-2 rounded"
+    >
+      Save Group
+    </button>
+
+    <button
+      onClick={() => setPage("analyze")}
+      className="mt-2 bg-black text-pink-300 px-4 py-2 rounded"
+    >
+      Analyze Song
+    </button>
+  </div>
+);
+
+}
+
+// ANALYZE PAGE if (page === "analyze") { return ( <div className="min-h-screen bg-pink-100 p-6"> <h2 className="text-xl font-bold">Analyze Song</h2>
+
+<input
+      type="file"
+      onChange={(e) => setSong(e.target.files[0])}
+      className="mt-4"
+    />
+
+    <button
+      onClick={analyzeSong}
+      className="block mt-4 bg-black text-pink-300 px-4 py-2 rounded"
+    >
+      Analyze
+    </button>
+  </div>
+);
+
+}
+
+// RESULT PAGE if (page === "result") { return ( <div className="min-h-screen bg-pink-200 p-6"> <h2 className="text-2xl font-bold">Results</h2>
+
+{result.map((r, i) => (
+      <div key={i} className="bg-black text-white p-4 mt-3 rounded">
+        <p className="font-bold">
+          {r.name} — {r.confidence}%
+        </p>
+        <p className="text-sm mt-1">{r.line}</p>
+      </div>
+    ))}
+
+    <button
+      onClick={() => setPage("home")}
+      className="mt-4 bg-white px-4 py-2 rounded"
+    >
+      Back Home
+    </button>
+  </div>
+);
+
+}
+
+return null; }
